@@ -25,3 +25,7 @@ TC04 Login Without Credentials Shows Error
     [Tags]    regression
     Click Login
     Login Error Should Contain    Username is required
+
+TC05 Login Page Should Open
+    [Tags]    smoke
+    Login Page Should Be Open    
