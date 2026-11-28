@@ -20,3 +20,4 @@ robot --outputdir reports tests
 robot --outputdir reports tests\ui
 robot --outputdir reports --include smoke tests
 robot --outputdir reports --variablefile config\stage_env.py tests
+Jenkins auto-run test
