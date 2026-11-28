@@ -26,6 +26,6 @@ TC04 Login Without Credentials Shows Error
     Click Login
     Login Error Should Contain    Username is required
 
-TC05 Login Page Should Open
+TC15 Login Page Should Open
     [Tags]    smoke
     Login Page Should Be Open    

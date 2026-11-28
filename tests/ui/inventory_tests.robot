@@ -21,3 +21,10 @@ TC07 User Can Logout
     [Tags]    regression
     Logout From Application
     Login Page Should Be Open
+
+
+TC16 Cart Is Empty After Login
+    [Tags]    regression
+    Page Should Not Contain Element    ${CART_BADGE}
+
+    
