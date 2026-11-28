@@ -9,7 +9,9 @@ Inventory Page Should Be Open
 
 Add Product To Cart
     [Arguments]    ${product_id}
-    Click Button    ${ADD_TO_CART_PREFIX}${product_id}
+    Wait Until Element Is Visible    ${ADD_TO_CART_PREFIX}${product_id}
+    Click Button                     ${ADD_TO_CART_PREFIX}${product_id}
+    Wait Until Element Is Visible    ${REMOVE_FROM_CART_PREFIX}${product_id}
 
 Cart Count Should Be
     [Arguments]    ${expected_count}
