@@ -1,12 +1,22 @@
-
 *** Settings ***
 Library    SeleniumLibrary
+Library    OperatingSystem
 Variables  ../Config/config.py
 
 *** Keywords ***
 Open ShopEasy
-    Open Browser    ${BASE_URL}/    ${BROWSER}
-    Maximize Browser Window
+    ${jenkins_home}=    Get Environment Variable    JENKINS_HOME    default=
+    ${options}=    Evaluate    __import__('selenium.webdriver', fromlist=['ChromeOptions']).ChromeOptions()
+
+    IF    $jenkins_home != $EMPTY
+        Call Method    ${options}    add_argument    --headless=new
+        Call Method    ${options}    add_argument    --no-sandbox
+        Call Method    ${options}    add_argument    --disable-dev-shm-usage
+        Call Method    ${options}    add_argument    --disable-gpu
+        Call Method    ${options}    add_argument    --window-size=1920,1080
+    END
+
+    Open Browser    ${BASE_URL}/    ${BROWSER}    options=${options}
     Set Selenium Timeout    ${WAIT_TIMEOUT}
     Wait Until Page Contains    ShopEasy Store
 
