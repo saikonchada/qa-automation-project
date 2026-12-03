@@ -1,5 +1,4 @@
-robotframework
-robotframework-seleniumlibrary
-robotframework-requests
-robotframework-databaselibrary
-selenium
+robotframework==7.1.1
+robotframework-seleniumlibrary==6.7.1
+selenium==4.27.1
+requests==2.32.3

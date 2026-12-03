@@ -1,6 +1,11 @@
-venv/
 __pycache__/
-*.pyc
-reports/
-test_data/*.db
+*.py[cod]
+venv/
+.venv/
+Results/
+log.html
+report.html
+output.xml
+ecommerce.db
 .vscode/
+.idea/
