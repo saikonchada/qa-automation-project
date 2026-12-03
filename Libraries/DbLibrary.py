@@ -1,17 +1,16 @@
-
 import os
-import sys
+import importlib.util
 import sqlite3
 
-# Add Config folder to Python path
-CONFIG_DIR = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "Config")
+CONFIG_FILE = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "Config", "config.py")
 )
 
-if CONFIG_DIR not in sys.path:
-    sys.path.insert(0, CONFIG_DIR)
+spec = importlib.util.spec_from_file_location("shopeasy_config", CONFIG_FILE)
+config = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(config)
 
-from config import DB_PATH
+DB_PATH = config.DB_PATH
 
 
 class DbLibrary:
@@ -31,11 +30,8 @@ class DbLibrary:
 
         try:
             cursor = connection.cursor()
-
             values = self._normalize_params(params)
-
             cursor.execute(query, values)
-
             row = cursor.fetchone()
 
             if row is None:
@@ -52,16 +48,10 @@ class DbLibrary:
 
         try:
             cursor = connection.cursor()
-
             values = self._normalize_params(params)
-
             cursor.execute(query, values)
-
             rows = cursor.fetchall()
-
             return [dict(row) for row in rows]
 
         finally:
             connection.close()
-
-
