@@ -8,7 +8,7 @@ Open ShopEasy
     ${jenkins_home}=    Get Environment Variable    JENKINS_HOME    default=
     ${options}=    Evaluate    __import__('selenium.webdriver', fromlist=['ChromeOptions']).ChromeOptions()
 
-    IF    $jenkins_home != $EMPTY
+    IF    $jenkins_home != ''
         Call Method    ${options}    add_argument    --headless=new
         Call Method    ${options}    add_argument    --no-sandbox
         Call Method    ${options}    add_argument    --disable-dev-shm-usage
