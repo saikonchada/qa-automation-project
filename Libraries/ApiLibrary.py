@@ -1,34 +1,70 @@
+
+import os
 import sys
-from pathlib import Path
 import requests
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
+# Add Config folder to Python path
+CONFIG_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "Config")
+)
 
-from Config.config import BASE_URL
+if CONFIG_DIR not in sys.path:
+    sys.path.insert(0, CONFIG_DIR)
+
+from config import BASE_URL
 
 
 class ApiLibrary:
-    ROBOT_LIBRARY_SCOPE = "SUITE"
-    def __init__(self):
-        self.session = requests.Session()
-    def api_get(self, path):
-        r=self.session.get(BASE_URL+path,timeout=10)
-        try: body=r.json()
-        except ValueError: body={"raw":r.text}
-        return {"status":r.status_code,"body":body}
-    def api_post(self,path,payload):
-        r=self.session.post(BASE_URL+path,json=payload,timeout=10)
-        try: body=r.json()
-        except ValueError: body={"raw":r.text}
-        return {"status":r.status_code,"body":body}
-    def api_put(self,path,payload):
-        r=self.session.put(BASE_URL+path,json=payload,timeout=10)
-        try: body=r.json()
-        except ValueError: body={"raw":r.text}
-        return {"status":r.status_code,"body":body}
-    def api_delete(self,path,payload):
-        r=self.session.delete(BASE_URL+path,json=payload,timeout=10)
-        try: body=r.json()
-        except ValueError: body={"raw":r.text}
-        return {"status":r.status_code,"body":body}
+
+    def _get_response_data(self, response):
+        try:
+            body = response.json()
+        except ValueError:
+            body = response.text
+
+        return {
+            "status": response.status_code,
+            "body": body
+        }
+
+    def api_get(self, endpoint):
+        url = f"{BASE_URL}{endpoint}"
+
+        response = requests.get(url, timeout=30)
+
+        return self._get_response_data(response)
+
+    def api_post(self, endpoint, payload):
+        url = f"{BASE_URL}{endpoint}"
+
+        response = requests.post(
+            url,
+            json=payload,
+            timeout=30
+        )
+
+        return self._get_response_data(response)
+
+    def api_put(self, endpoint, payload):
+        url = f"{BASE_URL}{endpoint}"
+
+        response = requests.put(
+            url,
+            json=payload,
+            timeout=30
+        )
+
+        return self._get_response_data(response)
+
+    def api_delete(self, endpoint, payload=None):
+        url = f"{BASE_URL}{endpoint}"
+
+        response = requests.delete(
+            url,
+            json=payload,
+            timeout=30
+        )
+
+        return self._get_response_data(response)
+
+

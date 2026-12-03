@@ -1,44 +1,67 @@
 
+import os
 import sys
 import sqlite3
-from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
+# Add Config folder to Python path
+CONFIG_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "Config")
+)
 
-from Config.config import DB_PATH
+if CONFIG_DIR not in sys.path:
+    sys.path.insert(0, CONFIG_DIR)
+
+from config import DB_PATH
 
 
 class DbLibrary:
-    ROBOT_LIBRARY_SCOPE = "SUITE"
 
-    def query_one(self, sql, *params):
+    def _normalize_params(self, params):
+        if params is None:
+            return ()
+
+        if isinstance(params, (list, tuple)):
+            return params
+
+        return (params,)
+
+    def query_one(self, query, params=None):
         connection = sqlite3.connect(DB_PATH)
         connection.row_factory = sqlite3.Row
 
         try:
-            row = connection.execute(sql, params).fetchone()
-            return dict(row) if row else None
+            cursor = connection.cursor()
+
+            values = self._normalize_params(params)
+
+            cursor.execute(query, values)
+
+            row = cursor.fetchone()
+
+            if row is None:
+                return None
+
+            return dict(row)
+
         finally:
             connection.close()
 
-    def query_all(self, sql, *params):
+    def query_all(self, query, params=None):
         connection = sqlite3.connect(DB_PATH)
         connection.row_factory = sqlite3.Row
 
         try:
-            rows = connection.execute(sql, params).fetchall()
+            cursor = connection.cursor()
+
+            values = self._normalize_params(params)
+
+            cursor.execute(query, values)
+
+            rows = cursor.fetchall()
+
             return [dict(row) for row in rows]
+
         finally:
             connection.close()
 
-    def execute_sql(self, sql, *params):
-        connection = sqlite3.connect(DB_PATH)
-
-        try:
-            cursor = connection.execute(sql, params)
-            connection.commit()
-            return cursor.rowcount
-        finally:
-            connection.close()
 
