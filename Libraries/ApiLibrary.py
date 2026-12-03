@@ -1,17 +1,17 @@
 
 import os
-import sys
+import importlib.util
 import requests
 
-# Add Config folder to Python path
-CONFIG_DIR = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "Config")
+CONFIG_FILE = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "Config", "config.py")
 )
 
-if CONFIG_DIR not in sys.path:
-    sys.path.insert(0, CONFIG_DIR)
+spec = importlib.util.spec_from_file_location("shopeasy_config", CONFIG_FILE)
+config = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(config)
 
-from config import BASE_URL
+BASE_URL = config.BASE_URL
 
 
 class ApiLibrary:
@@ -29,42 +29,20 @@ class ApiLibrary:
 
     def api_get(self, endpoint):
         url = f"{BASE_URL}{endpoint}"
-
         response = requests.get(url, timeout=30)
-
         return self._get_response_data(response)
 
     def api_post(self, endpoint, payload):
         url = f"{BASE_URL}{endpoint}"
-
-        response = requests.post(
-            url,
-            json=payload,
-            timeout=30
-        )
-
+        response = requests.post(url, json=payload, timeout=30)
         return self._get_response_data(response)
 
     def api_put(self, endpoint, payload):
         url = f"{BASE_URL}{endpoint}"
-
-        response = requests.put(
-            url,
-            json=payload,
-            timeout=30
-        )
-
+        response = requests.put(url, json=payload, timeout=30)
         return self._get_response_data(response)
 
     def api_delete(self, endpoint, payload=None):
         url = f"{BASE_URL}{endpoint}"
-
-        response = requests.delete(
-            url,
-            json=payload,
-            timeout=30
-        )
-
+        response = requests.delete(url, json=payload, timeout=30)
         return self._get_response_data(response)
-
-
